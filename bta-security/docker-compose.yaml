@@ -1,0 +1,48 @@
+version: "3"
+services:
+  mysql:
+    image: mysql:8
+    container_name: mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpassword
+      MYSQL_DATABASE: mydb
+      MYSQL_USER: appuser
+      MYSQL_PASSWORD: apppassword
+    ports:
+      - "3306:3306"
+    networks:
+      - app-network
+    healthcheck:
+      test: [ "CMD", "mysqladmin", "ping", "-h", "localhost" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+
+  bta-security:
+    build: .
+    container_name: bta-security
+    depends_on:
+      mysql:
+        condition: service_healthy
+    labels:
+      maintainer: "Narendra"
+    environment:
+      - SPRING_DATASOURCE_URL=jdbc:mysql://mysql:3306/mydb?useSSL=false&allowPublicKeyRetrieval=true&rewriteBatchedStatements=true
+      - SPRING_DATASOURCE_USERNAME=appuser
+      - SPRING_DATASOURCE_PASSWORD=apppassword
+
+    # If you want to use a specific Dockerfile or context, uncomment and modify the lines below
+    # build:
+    #      context: ./order-service
+    #      dockerfile: Dockerfile
+    ports:
+      - "9898:9898" # Actuator port
+    networks:
+      - app-network
+
+
+
+networks:
+  app-network:
+    driver: bridge

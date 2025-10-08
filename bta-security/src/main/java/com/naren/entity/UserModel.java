@@ -1,0 +1,35 @@
+package com.naren.entity;
+
+
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
+import lombok.Data;
+
+import java.util.HashSet;
+import java.util.Set;
+
+@Data
+public class UserModel {
+	
+	@NotBlank(message = "Name should not be empty")
+	private String name;
+
+	@NotNull(message = "Email should not be empty")
+	@Email(message = "Enter a valid email")
+	private String email;
+	
+	@NotNull(message = "Password should not be empty")
+	@Size(min = 5, message = "Password should be atleast 5 characters")
+	private String password;
+	
+	private Long age = 0L;
+    private Set<String> roles;
+
+    // Account status fields
+    private boolean accountNonExpired = true;    // false if account expired
+    private boolean accountNonLocked = true;     // false if account locked
+    private boolean credentialsNonExpired = true; // false if credentials expired
+    private boolean enabled = true;              // false if account disabled
+}
