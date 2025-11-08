@@ -1,4 +1,4 @@
-package com.naren.entity;
+package com.naren.dto;
 
 
 import jakarta.validation.constraints.Email;
@@ -25,7 +25,7 @@ public class UserModel {
 	private String password;
 	
 	private Long age = 0L;
-    private Set<String> roles;
+    private Set<String> roles=new HashSet<>();
 
     // Account status fields
     private boolean accountNonExpired = true;    // false if account expired

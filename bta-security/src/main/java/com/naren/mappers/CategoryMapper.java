@@ -8,12 +8,13 @@ import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.factory.Mappers;
 
-@Mapper(componentModel = "spring")
+@Mapper(componentModel = "spring",uses = UserMapper.class)
 public interface CategoryMapper {
 
     CategoryMapper INSTANCE = Mappers.getMapper(CategoryMapper.class);
-
+    @Mapping(target = "user", source = "user")
     CategoryEntity mapToCategoryEntity(CategoryDTO categoryDTO);
+    @Mapping(target = "user", source = "user")
     CategoryDTO mapToCategoryDTO(CategoryEntity entity);
     @Mapping(target = "categoryIcon", source = "icon")
     CategoryDTO mapToCategoryDTO(CategoryRequest request);

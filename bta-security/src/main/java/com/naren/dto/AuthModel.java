@@ -1,4 +1,4 @@
-package com.naren.entity;
+package com.naren.dto;
 
 import lombok.Data;
 

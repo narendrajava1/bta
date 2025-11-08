@@ -6,3 +6,17 @@ databaseChangeLog:
         - sqlFile:
             path: ./001-create-tables.sql
             relativeToChangelogFile: true
+  - changeSet:
+      id: 002-create category-table
+      author: narendra
+      changes:
+            - sqlFile:
+                path: 002-create-table-category.sql
+                relativeToChangelogFile: true
+  - changeSet:
+        id: 003-create-expenses-table
+        author: narendra
+        changes:
+          - sqlFile:
+              path: 003-create-table-expense.sql
+              relativeToChangelogFile: true

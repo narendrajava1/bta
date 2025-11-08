@@ -19,7 +19,7 @@ import java.sql.Timestamp;
 @AllArgsConstructor
 @NoArgsConstructor
 @Entity
-@Table(name = "tbl_expenses")
+@Table(name = "expenses")
 @Builder
 public class Expense {
 	

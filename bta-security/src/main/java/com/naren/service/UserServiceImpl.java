@@ -2,15 +2,13 @@ package com.naren.service;
 
 import com.naren.entity.Role;
 import com.naren.entity.User;
-import com.naren.entity.UserModel;
+import com.naren.dto.UserModel;
 import com.naren.exceptions.ItemExistsException;
 import com.naren.exceptions.ResourceNotFoundException;
 import com.naren.mappers.UserMapper;
 import com.naren.repository.RoleRepository;
 import com.naren.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
-import org.springframework.beans.BeanUtils;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;

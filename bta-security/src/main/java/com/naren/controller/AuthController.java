@@ -1,28 +1,29 @@
 package com.naren.controller;
 
 
-import com.naren.entity.AuthModel;
+import com.naren.dto.AuthModel;
 import com.naren.entity.JwtResponse;
 import com.naren.entity.User;
-import com.naren.entity.UserModel;
+import com.naren.dto.UserModel;
 import com.naren.security.CustomUserDetailsService;
 import com.naren.service.UserService;
 import com.naren.util.JwtTokenUtil;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseCookie;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.DisabledException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.userdetails.UserDetails;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.ResponseStatus;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequiredArgsConstructor
@@ -45,11 +46,23 @@ public class AuthController {
 		//we need to generate the jwt token
 		final UserDetails userDetails = userDetailsService.loadUserByUsername(authModel.getEmail());
 		
-		final String token = jwtTokenUtil.generateToken(userDetails);
-		
-		return new ResponseEntity<JwtResponse>(new JwtResponse(token), HttpStatus.OK);
+		final String  accessToken = jwtTokenUtil.generateToken(userDetails);
+        String refreshToken = jwtTokenUtil.generateRefreshToken(userDetails.getUsername());
+        // Return Access Token + set Refresh Token in HttpOnly Cookie
+        ResponseCookie cookie = ResponseCookie.from("refreshToken", refreshToken)
+                .httpOnly(true)
+                .secure(true)
+                .sameSite("Strict")
+                .path("/")
+                .maxAge(7 * 24 * 60 * 60)
+                .build();
+
+        return ResponseEntity.ok()
+                .header(HttpHeaders.SET_COOKIE, cookie.toString())
+                .body(new JwtResponse(accessToken));
 	}
-	
+
+
 	private void authenticate(String email, String password) throws Exception {
 		
 		try {
@@ -61,6 +74,18 @@ public class AuthController {
 		}
 		
 	}
+
+    @PostMapping("/refresh")
+    public ResponseEntity<JwtResponse> refreshToken(@CookieValue(name = "refreshToken", required = false) String refreshToken) {
+        if (refreshToken == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(new JwtResponse("No refresh token"));
+        }
+
+        String username = jwtTokenUtil.getUsernameFromToken(refreshToken);
+        final UserDetails userDetails = userDetailsService.loadUserByUsername(username);
+        String newAccessToken = jwtTokenUtil.generateToken(userDetails);
+        return ResponseEntity.ok(new JwtResponse(newAccessToken));
+    }
 
 	@PostMapping("/register")
 	public ResponseEntity<User> save(@Valid @RequestBody UserModel user) {

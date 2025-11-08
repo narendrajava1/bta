@@ -1,14 +1,12 @@
 package com.naren.mappers;
 
+import com.naren.dto.UserDTO;
 import com.naren.entity.Role;
 import com.naren.entity.User;
-import com.naren.entity.UserModel;
-import lombok.RequiredArgsConstructor;
+import com.naren.dto.UserModel;
 import org.mapstruct.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
-import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.stereotype.Component;
 
 import java.util.HashSet;
 import java.util.Set;
@@ -36,7 +34,7 @@ public abstract class UserMapper {
         if (roleNames != null) {
             for (String roleName : roleNames) {
                 availableRoles.stream()
-                        .filter(r -> r.getName().equals(roleName))
+                        .filter(r -> r.getName().equals(roleName.toUpperCase()))
                         .findFirst()
                         .ifPresent(roles::add);
             }
@@ -64,4 +62,12 @@ public abstract class UserMapper {
                 .map(Role::getName)
                 .collect(Collectors.toSet());
     }
+
+    @Mapping(target = "name", source = "username")
+    @Mapping(target = "email", source = "email")
+    public abstract UserDTO toDto(User user);
+
+    @Mapping(target = "username", source = "name")
+    @Mapping(target = "email", source = "email")
+    public abstract User toEntity(UserDTO userDTO);
 }

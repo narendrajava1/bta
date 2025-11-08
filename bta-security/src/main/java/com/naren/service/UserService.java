@@ -1,7 +1,7 @@
 package com.naren.service;
 
 import com.naren.entity.User;
-import com.naren.entity.UserModel;
+import com.naren.dto.UserModel;
 
 import java.util.List;
 

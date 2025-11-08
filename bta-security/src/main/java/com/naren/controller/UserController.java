@@ -1,11 +1,12 @@
 package com.naren.controller;
 
 import com.naren.entity.User;
-import com.naren.entity.UserModel;
+import com.naren.dto.UserModel;
 import com.naren.service.UserService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -33,7 +34,8 @@ public class UserController {
 		return new ResponseEntity<HttpStatus>(HttpStatus.NO_CONTENT);
 	}
 
-    @GetMapping
+    @GetMapping("/users")
+    @PreAuthorize("hasAuthority('ADMIN')")
     public ResponseEntity<List<UserModel>> readAllUsers() {
         return new ResponseEntity<List<UserModel>>(userService.readAllUsers(), HttpStatus.OK);
     }

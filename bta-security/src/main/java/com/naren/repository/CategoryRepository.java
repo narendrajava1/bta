@@ -39,4 +39,6 @@ public interface CategoryRepository extends JpaRepository<CategoryEntity, Long> 
      * @return Optional<CategoryEntity>
      * */
     Optional<CategoryEntity> findByNameAndUserId(String name, Long userId);
+
+    Optional<CategoryEntity> findByUserIdAndName(Long id, String categoryName);
 }
